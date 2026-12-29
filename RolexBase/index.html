@@ -1,44 +1,166 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow,noarchive">
-<meta name="referrer" content="no-referrer">
-<title>База по часам: вход для сотрудников</title>
+<meta name="robots" content="noindex"><title>База по часам Rolex</title>
+<meta name="claude:search" content="Справочник по часам Rolex на русском с поиском: референсы, калибры, стрелки, циферблаты и люминофор. Модели разложены по категориям, поколения калибров сравниваются в разделе «Линии». Сотрудник вводит номер, калибр или термин и раскрывает карточку с источниками и отметкой о расхождениях. Синяя шапка, белые строки, фото часов, нарисованные стрелки и циферблаты. Watch reference database, lookup catalogue.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Sofia+Sans+Condensed:wght@700;800&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1226);--ink:light-dark(#10162b,#eef1fb);--mut:light-dark(#525b78,#a9b3d2);--line:light-dark(#767f9c,#6d79a8);--blue:light-dark(#1d3796,#2b48b8);--hot:#ff7a1f;--warn:light-dark(#a33c00,#ffb27d)}
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;display:grid;align-items:center;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,sans-serif}
-main{width:100%;max-width:420px;margin:auto;padding:24px 20px}
-h1{font-size:30px;line-height:1.15;margin:0 0 8px;text-wrap:balance}
-p{margin:0 0 22px;color:var(--mut)}
-label{display:block;font-weight:600}
-#p{width:100%;height:54px;margin:6px 0 4px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit;font:19px system-ui,sans-serif}
-.c{display:flex;align-items:center;gap:10px;min-height:48px;font-weight:400}.c input{width:20px;height:20px;margin:0;accent-color:var(--blue)}
-button{width:100%;min-height:54px;margin-top:8px;border:0;border-radius:8px;background:var(--blue);color:#fff;font:600 18px system-ui,sans-serif;cursor:pointer}button:disabled{opacity:.7;cursor:wait}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1226);--ink:light-dark(#10162b,#eef1fb);--mut:light-dark(#525b78,#a9b3d2);--line:light-dark(#d5daea,#2b3560);--soft:light-dark(#eef1fb,#151d3a);--blue:light-dark(#1d3796,#1a2f80);--link:light-dark(#1d3796,#a9bcff);--hot:#ff7a1f;--warn:light-dark(#a33c00,#ffb27d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.id{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;line-height:1.05;margin:0}
+.wrap{max-width:1080px;margin:auto;padding-inline:max(16px,4vw)}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:3px solid var(--hot);outline-offset:2px}
-#m{min-height:26px;margin:14px 0 0;color:var(--warn)}
-</style></head><body><main>
-<h1>База по часам</h1><p>Внутренний справочник для сотрудников. Пароль выдаёт мастер.</p>
-<form id="f"><label for="p">Пароль</label><input id="p" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" required>
-<label class="c"><input id="s" type="checkbox">Показать пароль</label>
-<label class="c"><input id="r" type="checkbox" checked>Запомнить на этом устройстве</label>
-<button id="b">Открыть базу</button></form><p id="m" role="status"></p>
-<noscript>Для входа нужен JavaScript.</noscript>
-</main><script>
-{const $=i=>document.getElementById(i),K='rolexbase-key',N=1000000,S=crypto.subtle;
-const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a))),un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-const ls={get(){try{return localStorage.getItem(K)}catch{return null}},set(v){try{v?localStorage.setItem(K,v):localStorage.removeItem(K)}catch{}}};
-let pack;const get=()=>pack||(pack=fetch('base.bin',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(e=>{pack=null;throw Error('net')}));
-const show=async(raw,buf)=>{const k=await S.importKey('raw',raw,'AES-GCM',false,['decrypt']);
- const plain=await S.decrypt({name:'AES-GCM',iv:buf.slice(16,28)},k,buf.slice(28));
- const o=JSON.parse(await new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
- for(const g of['refs','cals','hands','dials','marks','lume'])for(const x of o.data[g]||[])if(x.img)x.img[0]=URL.createObjectURL(new Blob([un(o.img[x.img[0]])],{type:'image/webp'}));
- window.BASE=o.data;window.leaveBase=()=>{ls.set('');location.hash='';location.reload()};document.open();document.write(o.html);document.close()};
-const say=t=>$('m').textContent=t;
-$('s').onchange=e=>$('p').type=e.target.checked?'text':'password';
-$('f').onsubmit=async e=>{e.preventDefault();const b=$('b');b.disabled=true;say('Открываю…');try{const buf=await get();
- const bits=await S.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:buf.slice(0,16),iterations:N},await S.importKey('raw',new TextEncoder().encode($('p').value.trim()),'PBKDF2',false,['deriveBits']),256);
- const keep=$('r').checked;await show(bits,buf);ls.set(keep?b64(bits):'')}
- catch(x){b.disabled=false;say(x.message==='net'?'База не загрузилась. Проверьте интернет и попробуйте ещё раз.':'Пароль не подошёл. Проверьте раскладку и дефисы.')}};
-const old=ls.get();if(old){say('Открываю…');get().then(buf=>show(un(old),buf)).catch(x=>{if(x.message!=='net')ls.set('');say(x.message==='net'?'База не загрузилась. Проверьте интернет и обновите страницу.':'Пароль изменился. Введите новый.')})}}
+::selection{background:var(--hot);color:#10162b}
+button,summary,.id,a{transition:color .15s,background-color .15s,border-color .15s}
+h1,h2,h3{text-wrap:balance}
+.nb{white-space:nowrap}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--blue);color:#fff;overflow:hidden}
+header .wrap{position:relative;padding-block:26px 18px}
+h1{font-size:clamp(34px,6vw,50px);font-weight:800}
+header p{margin:6px 0 16px;color:#d5defd;max-width:46ch}
+#q{width:100%;max-width:640px;height:56px;border:0;border-radius:8px;background:#fff;color:#10162b;padding:0 16px;font-size:19px;display:block;caret-color:#1d3796}
+#q::placeholder{color:#626b88}
+.try{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:8px}
+.try button{background:none;border:0;color:#fff;text-decoration:underline;text-underline-offset:4px;min-height:44px;padding:0}.try button:hover{text-decoration-thickness:3px}
+.art{position:absolute;right:0;top:50%;translate:0 -50%;width:300px;pointer-events:none}
+@media(max-width:860px){.art{display:none}}
+nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center}
+#tabs{display:flex;flex:1;gap:22px;overflow-x:auto;scrollbar-width:none}
+#tabs.more,.chips.more{mask-image:linear-gradient(to right,#000 calc(100% - 44px),transparent)}
+#tabs button:hover{color:var(--ink)}#tabs button:focus-visible,.chips button:focus-visible{outline-offset:-3px}
+#find{flex:none;width:44px;margin-inline:6px -10px;display:grid;place-items:center;color:var(--link)}#find[hidden]{display:none}#find svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+nav button{flex:none;background:none;border:0;border-bottom:4px solid transparent;min-height:50px;padding:0;color:var(--mut);font-weight:500}
+nav button[aria-pressed=true]{color:var(--ink);border-color:var(--hot)}
+</style>
+<header><div class="wrap">
+<svg class="art" viewBox="0 0 300 300" aria-hidden="true"><g fill="none" stroke="#4a68d6" stroke-width="8"><path d="M150 6v26M150 268v26M6 150h26M268 150h26"/></g><g transform="rotate(-52 150 150)"><path d="M144 150V95h12v55z" fill="#fff"/><circle cx="150" cy="82" r="20" fill="#dfe7c4" stroke="#fff" stroke-width="5"/><path d="M150 82V62M150 82l17 10M150 82l-17 10" stroke="#fff" stroke-width="5"/><path d="M144 63l6-23 6 23z" fill="#fff"/></g><g transform="rotate(58 150 150)"><path d="M143 165V40l7-16 7 16v125z" fill="#fff"/><path d="M147 120V44h6v76z" fill="#dfe7c4"/></g><g transform="rotate(168 150 150)"><path d="M148 180V20h4v160z" fill="#ff7a1f"/></g><circle cx="150" cy="150" r="10" fill="#fff"/></svg>
+<h1>База по часам Rolex</h1>
+<p>Альфа-версия: 229&nbsp;референсов, 57&nbsp;калибров, линии механизмов, стрелки, циферблаты и люминофор.</p>
+<input id="q" type="search" placeholder="Референс, калибр или слово" aria-label="Поиск по базе" autocomplete="off">
+<div class="try" id="try"><button>16610</button><button>3135</button><button>Mercedes</button><button>тритий</button><button>Pepsi</button></div>
+</div></header>
+<nav aria-label="Разделы"><div class="wrap"><div id="tabs"></div><button id="find" aria-label="К поиску" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21"/></svg></button></div></nav>
+<p class="vh" id="say" role="status"></p>
+<style>
+main{padding-block:10px 40px}
+h2{font-size:28px;margin:26px 0 8px}h2 small{font:400 15px "Golos Text",sans-serif;color:var(--mut)}
+details{border-top:1px solid var(--line);scroll-margin-top:50px}
+section>details:last-child{border-bottom:1px solid var(--line)}
+summary{display:grid;grid-template-columns:116px minmax(0,1fr) auto;gap:2px 14px;align-items:center;padding:11px 0;min-height:60px;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:hover .id{color:var(--link)}
+.id{font-size:24px;font-weight:700;overflow-wrap:anywhere}
+.sub{color:var(--mut);font-size:14px;display:block}
+.mk summary{grid-template-columns:minmax(0,1fr) auto}.pic summary{grid-template-columns:76px minmax(0,1fr) auto}.pic svg{width:72px;height:72px;display:block}
+.flag{font-size:13px;color:var(--mut);text-align:right}.flag::after{content:"";display:inline-block;width:7px;height:7px;margin:0 3px 3px 10px;border:solid;border-width:0 2px 2px 0;rotate:45deg}details[open]>summary .flag::after{rotate:225deg;margin-bottom:-1px}.flag.w{color:var(--warn);font-weight:600}
+.body{background:var(--soft);border-radius:8px;padding:14px 16px;margin-bottom:14px}
+dl{display:grid;grid-template-columns:144px minmax(0,1fr);gap:7px 14px;margin:0;align-items:baseline}dt{color:var(--mut)}dd{margin:0}
+.body p{margin:0 0 10px;max-width:68ch}
+.un{border-bottom:2px dotted var(--hot)}
+.none{color:var(--mut)}
+.dis{display:flow-root;margin:12px 0 0;padding:10px 12px;background:var(--bg);border:1px solid var(--hot);border-radius:6px}.dis b{color:var(--warn)}.dis p{margin:4px 0 0}
+.src{margin-top:12px;font-size:14px;color:var(--mut)}.src a,.go{color:var(--link)}.src a{display:inline-block;padding:4px 0}
+.go:hover,.src a:hover,figcaption a:hover{text-decoration-thickness:2px}.go.solo{min-height:44px}.go{background:none;border:0;padding:6px 10px 6px 0;text-decoration:underline;text-underline-offset:3px;font-weight:600}
+.cat{display:flex;width:100%;align-items:center;gap:12px;min-height:58px;padding:8px 2px;background:none;border:0;border-top:1px solid var(--line);text-align:start;font-size:17px;text-transform:uppercase}.cats{border-bottom:1px solid var(--line)}@media(min-width:760px){.cats{columns:2;column-gap:40px}.cat{break-inside:avoid}}.cat span{flex:1}.cat small{font-size:14px;color:var(--mut);text-transform:none}.cat i{width:11px;height:11px;border:solid var(--mut);border-width:2px 2px 0 0;transform:rotate(45deg);margin-inline-end:6px}.cat:hover span{color:var(--link)}.cat.no span{color:var(--mut)}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:12px 0 2px}.chips button{flex:none;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:none}.chips button:hover{border-color:var(--link)}.chips button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.ln{border-top:1px solid var(--line);padding:16px 0 22px}.ln h3{font:700 23px/1.1 "Sofia Sans Condensed","Arial Narrow",sans-serif;margin:0 0 4px}.ln p{margin:0 0 12px;max-width:68ch}
+.g3,.sub,dd{font-variant-numeric:tabular-nums}.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;font-size:15px}.g3>*{padding:8px 9px;background:var(--soft);border-radius:4px;overflow-wrap:break-word}.g3 .hd{background:var(--blue);color:#fff;border:0;font:700 21px "Sofia Sans Condensed","Arial Narrow",sans-serif;min-height:44px;text-align:start}.g3 .hd:hover{text-decoration:underline;text-underline-offset:4px}.g3 .lb{grid-column:1/-1;background:none;padding:8px 0 0;color:var(--mut);font-size:14px}.g3 .ch{box-shadow:inset 0 0 0 2px var(--hot)}
+.rf summary{grid-template-columns:116px minmax(0,1fr) auto 60px}.th summary>img{width:60px;height:60px;border-radius:6px;grid-column:4;grid-row:1}.fit{margin-top:18px}.fit h4{font:700 20px/1.1 "Sofia Sans Condensed","Arial Narrow",sans-serif;margin:0 0 6px}.fit h4+p{color:var(--mut);font-size:14px}.hl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;max-width:520px;font-variant-numeric:tabular-nums}.hl>*{background:var(--bg);border-radius:4px;padding:7px 9px}.hl small{display:block;color:var(--mut);font-size:13px}.fit .nt{font-size:14px;margin:6px 0 14px}.fit a{color:var(--link)}.st{border-top:1px solid var(--line);padding:9px 0}.st p{margin:2px 0 0;font-size:14px}.st b{font-weight:600}.hr{display:grid;grid-template-columns:72px repeat(3,minmax(0,1fr));gap:2px 10px;border-top:1px solid var(--line);padding:9px 0;align-items:center;font-variant-numeric:tabular-nums}.hr .go{min-height:36px;text-align:start}.hr small{grid-column:2/-1;color:var(--mut);font-size:14px}.hr.hd{color:var(--mut);font-size:14px;border:0}figure{margin:0 0 14px;max-width:340px}figure img{width:100%;height:auto;aspect-ratio:1;border-radius:8px;display:block;background:#17181c}figcaption{font-size:14px;color:var(--mut);margin-top:6px}figcaption a{color:var(--link);display:inline-block;padding:4px 0}@media(min-width:760px){.th .body{display:flow-root}figure{float:right;width:300px;margin:0 0 10px 22px}.th .body dl{overflow:hidden}}@media(max-width:560px){.rf summary{grid-template-columns:92px minmax(0,1fr)}.th summary{grid-template-columns:92px minmax(0,1fr) 60px}.th figure img{aspect-ratio:4/3;object-fit:cover;object-position:50% 40%}.th summary>img{grid-column:3;grid-row:1/3}}
+.ph{width:72px;height:72px;border-radius:50%;object-fit:cover;display:block}.fg .body{display:flow-root}.fg .body dl{overflow:hidden}.mk.th summary{grid-template-columns:minmax(0,1fr) auto 60px}.mk.th summary>img{grid-column:3;object-fit:cover}.mk.th figure img{aspect-ratio:4/3}@media(max-width:560px){.mk.th summary{grid-template-columns:minmax(0,1fr) 60px}.mk.th summary>img{grid-column:2}}
+.sw{width:56px;height:56px;border-radius:50%;border:5px solid var(--ink)}
+footer{background:var(--soft);padding-block:24px 36px}footer h2{margin-top:0}footer p{max-width:70ch;margin:8px 0}
+#empty{padding:30px 0}
+@media(max-width:560px){summary{grid-template-columns:92px minmax(0,1fr);gap:2px 12px}.pic summary{grid-template-columns:72px minmax(0,1fr)}.flag{grid-column:2;text-align:left}.mk summary{grid-template-columns:minmax(0,1fr)}.mk .flag{grid-column:1}dl{grid-template-columns:minmax(0,1fr);gap:0}dd{margin-bottom:8px}dt{font-size:14px}}
+</style>
+<main class="wrap" id="list"><p id="empty">Загружаю базу…</p></main>
+<footer><div class="wrap"><h2>Как читать отметки</h2>
+<p><b>Источники совпадают:</b> основные данные подтверждают минимум два открытых источника. <b>Источники расходятся:</b> внутри карточки написано, в чём именно. <b>Один источник:</b> подтверждения пока нет.</p>
+<p><span class="un">Оранжевый пунктир</span>: сведения без найденного источника, их нужно проверить. Отметка о совпадении у моделей относится к годам, размеру и калибру. Стрелки, стекло и люминофор часто указаны по коллекции и эпохе, поэтому проверяйте их на конкретных часах. «Нет данных»: надёжного значения не нашлось.</p>
+<p>Источники здесь в основном сайты дилеров и коллекционеров, не документация Rolex. Несколько современных моделей сверены с сайтом Rolex, это видно в списке источников. Перед заказом деталей, настройкой прибора и определением подлинности сверяйтесь с технической документацией. Внутренний справочник, не связан с Rolex SA. Фотографии моделей: каталог SwissOnly. Это конкретные часы, а не образец оригинальной комплектации. Данные собраны 21 и 22 декабря 2026 года.</p></div></footer>
+<script>
+{
+const $=s=>document.querySelector(s),E=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const T=[['all','Всё'],['refs','Модели'],['cals','Калибры'],['lines','Линии'],['hands','Стрелки'],['dials','Циферблаты'],['lume','Люминофор']];
+const G=T.slice(1).flatMap(t=>t[0]==='dials'?[['marks','Надписи внизу циферблата'],t]:[t]),inTab=k=>tab==='all'||tab==='lines'||tab===(k==='marks'?'dials':k);
+const RU={Submariner:'сабмаринер субмаринер',GMT:'гмт',Daytona:'дайтона хронограф',Datejust:'дейтджаст датджаст',Explorer:'эксплорер','Day-Date':'дей-дейт президент',Dweller:'двеллер си-двеллер сидвеллер',Deepsea:'дипси',Milgauss:'милгаусс милгаус',Yacht:'яхт-мастер',Cellini:'челлини',Sky:'скай-двеллер',Oyster:'ойстер',Mercedes:'мерседес',Baton:'батон',Pepsi:'пепси',Cerachrom:'керамика',Chromalight:'хромалайт',LumiNova:'люминова','Stella':'стелла'};
+let D,tab='all',cat=null,line='';
+const LN=()=>D.lines.find(l=>l.id===line);
+// «~» помечает сведения без источника до конца фразы
+const V=s=>!s?'<span class="none">Нет данных</span>':s.split(/(?=~)/).map(p=>{if(p[0]!=='~')return E(p);const m=p.slice(1).match(/^([^;.]*)([\s\S]*)$/);return `<span class="un" title="Без источника, нужно проверить">${E(m[1])}</span>${E(m[2])}`}).join('');
+const norm=s=>s.toLowerCase().replace(/ё/g,'е').replace(/[‑–—]/g,'-').replace(/~/g,'');
+const key=(k,x)=>k+'-'+(k==='refs'||k==='cals'?x.id.toLowerCase():D[k].indexOf(x)+1);
+const flag=x=>x.d?['w','Источники расходятся']:x.s.length>1?['','Источники совпадают']:['','Один источник'];
+const src=x=>`${x.d?`<div class="dis"><b>Расхождения</b>${x.d.map(t=>`<p>${E(t)}</p>`).join('')}</div>`:''}<div class="src">Источники: ${x.s.map(i=>`<a href="${E(D.sources[i][1])}" target="_blank" rel="noopener">${E(D.sources[i][0])}</a>`).join(', ')}</div>`;
+const dl=a=>`<dl>${a.map(([t,v])=>`<dt>${t}</dt><dd>${v}</dd>`).join('')}</dl>`;
+const go=(k,id)=>D[k].some(x=>x.id===id)?`<button class="go" data-go="${k}-${E(id.toLowerCase())}">${E(id)}</button>`:E(id);
+const A=i=>`<a href="${E(D.sources[i][1])}" target="_blank" rel="noopener">${E(D.sources[i][0])}</a>`;
+const mm=v=>v?E(v)+' мм':'<span class="none">нет</span>';
+const fit=x=>{const f=x.fit;if(!f)return '';return (f.holes.length||D.lines.some(l=>l.c.includes(x.id))?`<div class="fit"><h4>Отверстия стрелок</h4>${f.holes.map(h=>`<div class="hl">${['Час','Минута','Секунда'].map((n,i)=>`<div><small>${n}</small>${mm(h[i])}</div>`).join('')}</div><p class="nt">${E(h[3])}: ${A(h[4])}. ${E(h[5])}</p>`).join('')||'<p>Диаметры в открытых источниках не найдены.</p>'}</div>`:'')+`<div class="fit"><h4>Комплекты стрелок</h4>${f.sets.length?`<p>Длины: час / минута / секунда, мм. Совместимость указана продавцами, перед установкой проверьте замером.</p>${f.sets.map(s=>`<div class="st"><b>${E(s[0])}</b><p>${E(s[2])}. ${E(s[3])}. ${s[1]?`Длины: <span class="nb">${E(s[1])}</span>.`:'Длины не указаны.'} ${E(s[5])} ${A(s[4])}</p></div>`).join('')}`:'<p>Не найдены.</p>'}</div>`};
+const holes=()=>`<section class="hs"><h2>Отверстия по калибрам</h2><p>Диаметры в миллиметрах. Данные продавцов и форума, не документация Rolex.</p><div class="hr hd"><span>Калибр</span><span>Час</span><span>Минута</span><span>Секунда</span></div>${D.lines.flatMap(l=>l.c).map(i=>D.cals.find(c=>c.id===i)).filter(c=>c&&c.fit).map(c=>c.fit.holes.length?c.fit.holes.map(h=>`<div class="hr">${go('cals',c.id)}<span>${E(h[0])}</span><span>${E(h[1])}</span><span>${h[2]?E(h[2]):'<span class="none">нет</span>'}</span><small>${E(h[3])}</small></div>`).join(''):`<div class="hr">${go('cals',c.id)}<small>Диаметры не найдены</small></div>`).join('')}</section>`;
+const H={bolt:'<path d="M52 6L42 40h9L42 66h8l-3 28 12-36h-8l9-24h-9z" fill="#ff7a1f"/>',mercedes:'<path d="M46 92V52h8v40z"/><circle cx="50" cy="40" r="13" fill="#dfe7c4" stroke="currentColor" stroke-width="4"/><path d="M50 40V27M50 40l11 7M50 40l-11 7" stroke="currentColor" stroke-width="4"/><path d="M46 28l4-18 4 18z"/>',baton:'<path d="M45 92V12h10v80z"/><path d="M48 60V18h4v42z" fill="#dfe7c4"/>',dauphine:'<path d="M50 6L38 76l12 16z"/><path d="M50 6l12 70-12 16z" opacity=".45"/>',alpha:'<path d="M50 6L40 70l7 8v14h6V78l7-8z"/>',leaf:'<path d="M50 6c13 26 13 50 2 72v14h-4V78C37 56 37 32 50 6z"/>',pencil:'<path d="M44 92V24l6-16 6 16v68z"/><path d="M47.500 62V27l2.500-7 2.500 7v35z" fill="#dfe7c4"/>',gmt:'<path d="M48.500 92V28h3v64z" fill="#ff7a1f"/><path d="M40 30L50 8l10 22z" fill="#ff7a1f"/>'};
+const hand=k=>`<svg viewBox="0 0 100 100" fill="currentColor" aria-hidden="true">${H[k]}</svg>`;
+const dial=([b,f,k])=>{let m='',i;const at=(a,r)=>[50+r*Math.sin(a*Math.PI/6),50-r*Math.cos(a*Math.PI/6)];
+ for(i=0;i<12;i++){if(k==='n369'&&i%3===0||k==='excl'&&i===6)continue;const [x,y]=at(i,35),r=k==='big'?5.5:3.2;
+ m+=/^(dots|ring|big|under|excl)$/.test(k)&&i%3?`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${k==='ring'?'stroke="#9aa3b5" stroke-width="1.600"':''}/>`:`<path d="M48 11h4v${k==='big'?13:10}h-4z" transform="rotate(${i*30} 50 50)" fill="${f}"/>`}
+ if(k==='pie')m+='<circle cx="50" cy="50" r="29" fill="#ebe8e0" stroke="#aaa598"/>';
+ if(k==='linen')for(i=20;i<82;i+=5)m+=`<path d="M22 ${i}h56M${i} 22v56" stroke="#8f8a7a" stroke-width=".7" opacity=".7"/>`;
+ if(k==='sigma')m+=`<text x="50" y="72" text-anchor="middle" font-size="15" fill="${f}">σ  σ</text>`;
+ if(k==='under')m+=`<path d="M40 64h20" stroke="${f}" stroke-width="2.500"/>`;
+ if(k==='excl')m+=`<path d="M48 74h4v9h-4z" fill="${f}"/><circle cx="50" cy="88" r="2" fill="${f}"/>`;
+ if(k==='n369')m+=`<g fill="${f}" font-size="19" font-weight="700" text-anchor="middle"><text x="81" y="57">3</text><text x="50" y="89">6</text><text x="19" y="57">9</text></g><path d="M44 12h12l-6 11z" fill="${f}"/>`;
+ if(k==='chrono')m+=[[31,52],[69,52],[50,70]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="10" fill="${f}"/><path d="M${x} ${y}v-7" stroke="${b}" stroke-width="2"/>`).join('');
+ return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="${b}" stroke="#8c94a8" stroke-width="3"/>${m}</svg>`};
+const R={
+ refs:x=>[`<span class="id">${E(x.id)}</span>`,`${E(x.name)}<span class="sub">${E(x.y)} · <span class="nb">${E(x.size)}</span> · <span class="nb">${x.cal.length?'кал. '+E(x.cal.join(', ')):'калибр не найден'}</span>${x.nick?' · '+E(x.nick):''}</span>`,dl([['Калибр',x.cal.map(c=>go('cals',c)).join(' ')+(x.caln?`(${E(x.caln)})`:'')],['Циферблат',V(x.dial)],['Стрелки',V(x.hands)],['Люминофор',V(x.lume)],['Корпус',V(x.mat)],['Безель',V(x.bez)],['Стекло',V(x.cr)],['Водозащита',V(x.wr)]])],
+ cals:x=>[`<span class="id">${E(x.id)}</span>`,`${E(x.type)}<span class="sub">${V(x.f)}</span>`,dl([['Год появления',V(x.y)],['Частота',V(x.vph)+(x.vph?' пк/ч':'')],['Угол подъёма',V(x.la)],['Запас хода',V(x.pr)],['Камни',V(x.j)],['В этой базе',D.refs.filter(r=>r.cal.includes(x.id)).map(r=>go('refs',r.id)).join(' ')||'—']])+fit(x)],
+ hands:x=>[hand(x.k),`<span class="id">${E(x.id)}</span><span class="sub">${E(x.ru)}</span>`,`<p>${V(x.t)}</p>`+dl([['Где встречаются',V(x.use)],...(x.y?[['Когда',V(x.y)]]:[])])],
+ dials:x=>[x.img?`<img class="ph" src="${E(x.img[0])}" alt="" loading="lazy" width="72" height="72">`:dial(x.p),`<span class="id">${E(x.id)}</span><span class="sub">${E(x.ru)}</span>`,`<p>${V(x.t)}</p>`+dl([['Где встречается',V(x.use)],...(x.y?[['Когда',V(x.y)]]:[]),...(x.ch?[['На что смотреть',V(x.ch)]]:[])])],
+ marks:x=>['',`<span class="id">${E(x.id)}</span><span class="sub">${E(x.lm)} · ${E(x.y)}</span>`,`<p>${V(x.t)}</p>`+dl([['Люминофор',V(x.lm)],['Годы',V(x.y)],...(x.mx?[['Предел активности',V(x.mx)]]:[]),['Где встречается',V(x.use)],['На что смотреть',V(x.ch)]])],
+ lume:x=>[`<div class="sw" style="background:${E(x.c)}"></div>`,`<span class="id">${E(x.id)}</span><span class="sub">${E(x.y)}</span>`,`<p>${V(x.t)}</p>`+dl([['Надпись у «6»',E(x.mark)]])]
+};
+const credit=(k,m)=>m[3]?` Фото: ${m[3][1]?`<a href="${E(m[3][1])}" target="_blank" rel="noopener">${E(m[3][0])}</a>`:E(m[3][0])}.`:/marks|dials/.test(k)?' <span class="un">Источник фото не указан</span>.':'';
+const card=(k,x)=>{const [a,b,c]=R[k](x),f=flag(x),m=x.img;return `<details id="${key(k,x)}" class="${k==='refs'?'rf'+(m?' th':''):k==='cals'?'':k==='marks'?'mk'+(m?' th':''):'pic'+(m?' fg':'')}"><summary>${a}<span>${b}</span><span class="flag ${f[0]}">${f[1]}</span>${m&&k!=='dials'?`<img src="${E(m[0])}" alt="" loading="lazy" width="60" height="60">`:''}</summary><div class="body">${m?`<figure><img src="${E(m[0])}" alt="Rolex ${E(x.id)}, ${E(m[1])}" loading="lazy" width="520" height="520"><figcaption>${m[2]?'Пример из каталога SwissOnly':/marks|dials/.test(k)?'Пример':'Фото сотрудника'}: ${E(m[1])}. ${/marks|dials/.test(k)?'':'Циферблат и стрелки могли быть заменены. '}${m[2]?`<a href="${E(m[2])}" target="_blank" rel="noopener">Открыть эти часы на сайте</a>`:''}${credit(k,m)}</figcaption></figure>`:''}${c}${src(x)}</div></details>`};
+const label=k=>(D.cats.find(c=>c[0]===k)||[])[1];
+const catRow=([k,n])=>{const c=D.refs.filter(r=>r.cat.includes(k)).length;return `<button class="cat${c?'':' no'}" data-cat="${k}"><span><b>Rolex</b> ${E(n)}</span><small>${c||'пока пусто'}</small><i></i></button>`};
+const text=x=>{const {s,p,c,d,img,cat:g,fit:ft,...o}=x;let t=JSON.stringify(Object.values(o))+(ft?' стрелки отверстия стрелок комплекты '+ft.sets.map(z=>z[5]).join(' '):'')+(g||[]).map(k=>' '+k.replace(/-/g,' ')+' '+label(k)).join('');for(const k in RU)if(t.includes(k))t+=' '+RU[k];return norm(t)};
+const score=(x,q)=>{const i=norm(x.id);return i===q?0:i.startsWith(q)?1:norm((x.name||'')+' '+(x.ru||'')+' '+(x.nick||'')).includes(q)?2:3};
+const strip=s=>(s||'').replace(/~/g,'');
+const ROWS=[['y','Выпуск'],['vph','Частота, пк/ч'],['la','Угол подъёма'],['pr','Запас хода'],['j','Камни'],['h','Высота'],['esc','Спуск'],['spr','Спираль'],['bal','Мост баланса'],['shk','Защита от ударов'],['qs','Быстрая установка даты']];
+const lines=()=>`<section><h2>Линии механизмов</h2><p>Оранжевой рамкой отмечено то, что изменилось по сравнению с прошлым поколением.</p>${D.lines.map(l=>{const c=l.c.map(i=>D.cals.find(x=>x.id===i));return `<div class="ln"><h3>${E(l.n)}: ${l.c.join(' → ')}</h3><p>${E(l.t)}</p><div class="g3">${c.map(x=>`<button class="hd" data-go="cals-${x.id}">${x.id}</button>`).join('')}${ROWS.map(([k,n])=>`<div class="lb">${n}</div>${c.map((x,i)=>`<div class="${k!=='y'&&i&&x[k]&&c[i-1][k]&&strip(x[k])!==strip(c[i-1][k])?'ch':''}">${V(x[k])}</div>`).join('')}`).join('')}</div><button class="go solo" data-line="${l.id}">Показать модели этой линии (${D.refs.filter(r=>r.cal.some(z=>l.c.includes(z))).length})</button></div>`}).join('')}</section>`;
+const chips=()=>`<div class="chips" role="group" aria-label="Линия механизмов">${[['','Все механизмы'],...D.lines.map(l=>[l.id,l.c.join(' → ')])].map(([i,n])=>`<button data-line="${i}" aria-pressed="${i===line}">${n}</button>`).join('')}</div>`;
+$('#tabs').innerHTML=T.map(([k,n])=>`<button data-tab="${k}">${n}</button>`).join('');
+const more=e=>e.classList.toggle('more',e.scrollWidth-e.clientWidth-e.scrollLeft>4);
+const show=e=>{const b=e.querySelector('[aria-pressed=true]');if(b){const l=b.offsetLeft-e.offsetLeft,r=l+b.offsetWidth;if(l<e.scrollLeft)e.scrollLeft=l-12;else if(r+44>e.scrollLeft+e.clientWidth)e.scrollLeft=r+44-e.clientWidth}more(e)};
+const draw=()=>{const f=document.activeElement?.dataset?.line,c=$('.chips'),sl=c?c.scrollLeft:0;paint();if($('#empty')&&tab!=='all'&&$('#q').value.trim()){tab='all';paint()}
+ document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===tab));show($('#tabs'));
+ const n=$('.chips');if(n){n.scrollLeft=sl;show(n);n.addEventListener('scroll',()=>more(n),{passive:true});if(f!=null)n.querySelector(`[data-line="${f}"]`)?.focus({preventScroll:true})}
+ $('#say').textContent=$('#q').value.trim()?'Найдено записей: '+document.querySelectorAll('#list details').length:''};
+const paint=()=>{const q=norm($('#q').value.trim()),w=q.split(/\s+/).filter(Boolean);
+ if(tab==='lines'&&!q){$('#list').innerHTML=lines();return}
+ const L=LN(),ok=(k,x)=>!L||(k==='refs'?x.cal.some(c=>L.c.includes(c)):L.c.includes(x.id));
+ const g=G.filter(([k])=>k!=='lines'&&(!L||k==='refs'||k==='cals')&&inTab(k)).map(([k,n])=>{const l=D[k].filter(x=>ok(k,x)&&w.every(t=>x._t.includes(t)));if(q)l.sort((a,b)=>score(a,q)-score(b,q));return {k,n,l,b:q&&l[0]?score(l[0],q):0}}).filter(o=>o.l.length);
+ if(q)g.sort((a,b)=>a.b-b.b);
+ const sec=o=>{if(q||o.k!=='refs')return null;if(L)return L.c.map(c=>{const l=o.l.filter(x=>x.cal.includes(c));return `<section><h2>Модели с калибром ${c} <small>${l.length}</small></h2>${l.map(x=>card('refs',x)).join('')}</section>`}).join('');if(!cat)return `<section><h2>Модели по категориям</h2><div class="cats">${D.cats.map(catRow).join('')}</div></section>`;const l=o.l.filter(x=>x.cat.includes(cat));return `<section><button class="go solo" id="back">Все категории</button><h2>Rolex ${E(label(cat))} <small>${l.length}</small></h2>${l.map(x=>card('refs',x)).join('')||'<p>В пробной версии моделей этой категории ещё нет.</p>'}</section>`};
+ $('#list').innerHTML=(/^(all|refs|cals|lines)$/.test(tab)&&!cat?chips():'')+(tab==='hands'&&!q?holes():'')+(g.map(o=>sec(o)||`<section><h2>${o.n} <small>${o.l.length}</small></h2>${o.l.map(x=>card(o.k,x)).join('')}</section>`).join('')||`<p id="empty">Ничего не нашлось${line?' для выбранной линии механизмов':''}. Возможно, этого пока нет в пробной версии. <button class="go solo" id="reset">Показать всё</button></p>`);
+ if(q&&g[0]&&g[0].b===0)$('#list details').open=true};
+const open=()=>{const h=decodeURIComponent(location.hash.slice(1));if(h.startsWith('cat-')&&label(h.slice(4))){cat=h.slice(4);line='';tab='refs';$('#q').value='';draw();scrollTo(0,$('header').offsetHeight);return}if(!/^(refs|cals|hands|dials|marks|lume)-/.test(h))return;$('#q').value='';cat=null;line='';tab=h.split('-')[0];if(tab==='marks')tab='dials';if(h.startsWith('refs-')){const r=D.refs.find(x=>key('refs',x)===h);if(r)cat=r.cat[0]}draw();const e=document.getElementById(h);if(e){e.open=true;e.scrollIntoView()}};
+$('#tabs').addEventListener('scroll',e=>more(e.target),{passive:true});addEventListener('resize',()=>{more($('#tabs'));$('.chips')&&more($('.chips'))});
+new IntersectionObserver(([e])=>{$('#find').hidden=e.isIntersecting;show($('#tabs'))}).observe($('#q'));
+$('#find').onclick=()=>{scrollTo(0,0);$('#q').focus({preventScroll:true});$('#q').select()};
+const start=s=>fetch('data.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{D=j;D.marks=D.marks||[];for(const [k] of G)if(k!=='lines')for(const x of D[k])x._t=text(x);if(s&&s.q!=null){$('#q').value=s.q;tab=s.tab||'all';cat=s.cat||null;line=s.line||''}draw();open();
+ $('#q').addEventListener('input',draw);addEventListener('hashchange',()=>{if(location.hash.length<2){cat=null;draw()}else open()});
+ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.tab){tab=b.dataset.tab;cat=null;if(!/^(all|refs|cals)$/.test(tab))line='';draw()}else if(b.dataset.line!=null){line=b.dataset.line;cat=null;if(tab==='lines')tab='refs';draw();if(b.classList.contains('go'))scrollTo(0,$('header').offsetHeight)}else if(b.dataset.cat){const n='#cat-'+b.dataset.cat;if(location.hash===n)open();else location.hash=n}else if(b.id==='back'){cat=null;tab='refs';draw()}else if(b.dataset.go){if(location.hash==='#'+b.dataset.go)open();else location.hash=b.dataset.go}else if(b.id==='reset'){$('#q').value='';tab='all';cat=null;line='';draw()}else if(b.parentNode.id==='try'){$('#q').value=b.textContent;tab='all';line='';draw()}});
+}).catch(()=>{$('#list').innerHTML='<p id="empty">Не удалось загрузить базу. Проверьте интернет. <button class="go solo" id="again">Попробовать снова</button></p>';$('#again').onclick=()=>start(s)});
+addEventListener('claude:export',e=>{if(D)e.detail.setRows('#list',D.refs.map(r=>({'Референс':r.id,'Модель':r.name,'Категория':r.cat.map(label).join(', '),'Годы':r.y,'Размер':r.size,'Калибр':r.cal.join(', '),'Циферблат':r.dial,'Стрелки':r.hands,'Расхождения':(r.d||[]).join(' ')})))});
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({q:$('#q').value,tab,cat,line}));
+hot?.ready?hot.ready(start):start(hot?.data);
+}
 </script></body></html>
